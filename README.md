@@ -1,5 +1,9 @@
 # Caliper
 
+<p align="center">
+  <img src="./assets/icon.svg" alt="Caliper icon" width="128" height="128" />
+</p>
+
 Caliper is a Chrome extension for designers and frontend developers that overlays layout tools directly on any webpage. It gives you a fast way to inspect spacing, rhythm, grid structure, and viewport behavior without opening DevTools panels or switching back to design files.
 
 Built with WXT and React, Caliper runs as a browser extension with a popup control panel and a content-script overlay mounted in an isolated Shadow DOM.

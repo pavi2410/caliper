@@ -1,7 +1,10 @@
 import { defineConfig } from 'wxt';
 
 export default defineConfig({
-  modules: ['@wxt-dev/module-react'],
+  modules: ['@wxt-dev/module-react', '@wxt-dev/auto-icons'],
+  autoIcons: {
+    baseIconPath: 'assets/icon.svg',
+  },
   manifest: {
     name: 'Caliper',
     description: 'Grid, guide lines & measurement tools for any webpage',

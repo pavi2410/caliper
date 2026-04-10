@@ -1,0 +1,69 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(176 144) rotate(41.5) scale(346.235)">
+      <stop stop-color="#22273A"/>
+      <stop offset="0.55" stop-color="#121522"/>
+      <stop offset="1" stop-color="#080A11"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="150" y1="120" x2="352" y2="382" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5F7FB"/>
+      <stop offset="0.18" stop-color="#C9D0DD"/>
+      <stop offset="0.5" stop-color="#8E97A8"/>
+      <stop offset="0.8" stop-color="#D6DCE7"/>
+      <stop offset="1" stop-color="#7A8395"/>
+    </linearGradient>
+    <linearGradient id="metalDark" x1="236" y1="132" x2="236" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B8C1D1"/>
+      <stop offset="1" stop-color="#6E7789"/>
+    </linearGradient>
+    <linearGradient id="blueAccent" x1="122" y1="256" x2="350" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#36C2FF"/>
+      <stop offset="1" stop-color="#0A84FF"/>
+    </linearGradient>
+    <linearGradient id="blueSoft" x1="256" y1="158" x2="256" y2="354" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#89DCFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0A84FF" stop-opacity="0.12"/>
+    </linearGradient>
+    <filter id="shadow" x="28" y="28" width="456" height="456" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#000000" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <rect x="56" y="56" width="400" height="400" rx="92" fill="url(#bgGlow)"/>
+    <rect x="58" y="58" width="396" height="396" rx="90" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+
+    <g opacity="0.16">
+      <path d="M126 160H386" stroke="#7E88A4" stroke-width="6"/>
+      <path d="M126 256H386" stroke="#7E88A4" stroke-width="6"/>
+      <path d="M126 352H386" stroke="#7E88A4" stroke-width="6"/>
+      <path d="M160 126V386" stroke="#7E88A4" stroke-width="6"/>
+      <path d="M256 126V386" stroke="#7E88A4" stroke-width="6"/>
+      <path d="M352 126V386" stroke="#7E88A4" stroke-width="6"/>
+    </g>
+
+    <path d="M138 142C138 128.745 148.745 118 162 118H190C203.255 118 214 128.745 214 142V366C214 379.255 203.255 390 190 390H162C148.745 390 138 379.255 138 366V142Z" fill="url(#metalDark)"/>
+    <rect x="164" y="150" width="24" height="208" rx="12" fill="#121722" fill-opacity="0.72"/>
+
+    <path d="M166 174H202" stroke="#EAF0FA" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
+    <path d="M166 214H202" stroke="#EAF0FA" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+    <path d="M166 254H202" stroke="#EAF0FA" stroke-width="8" stroke-linecap="round" opacity="0.42"/>
+    <path d="M166 294H202" stroke="#EAF0FA" stroke-width="8" stroke-linecap="round" opacity="0.36"/>
+    <path d="M166 334H202" stroke="#EAF0FA" stroke-width="8" stroke-linecap="round" opacity="0.3"/>
+
+    <path d="M184 144H286C316.928 144 342 169.072 342 200V214C342 220.627 336.627 226 330 226H298C291.373 226 286 220.627 286 214V200H214V310H286V294C286 287.373 291.373 282 298 282H330C336.627 282 342 287.373 342 294V308C342 338.928 316.928 364 286 364H184" fill="url(#metal)"/>
+
+    <path d="M184 144H286C316.928 144 342 169.072 342 200V214C342 220.627 336.627 226 330 226H298C291.373 226 286 220.627 286 214V200H214V310H286V294C286 287.373 291.373 282 298 282H330C336.627 282 342 287.373 342 294V308C342 338.928 316.928 364 286 364H184" stroke="rgba(255,255,255,0.15)" stroke-width="4"/>
+
+    <path d="M122 256H350" stroke="url(#blueAccent)" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="350" cy="256" r="13" fill="#0A84FF"/>
+    <circle cx="350" cy="256" r="30" fill="#36C2FF" fill-opacity="0.12"/>
+
+    <path d="M214 170H286" stroke="url(#blueSoft)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M214 338H286" stroke="url(#blueSoft)" stroke-width="6" stroke-linecap="round"/>
+
+    <path d="M360 168V344" stroke="#A9B4C8" stroke-opacity="0.26" stroke-width="8" stroke-linecap="round"/>
+    <path d="M334 182H386" stroke="#A9B4C8" stroke-opacity="0.4" stroke-width="8" stroke-linecap="round"/>
+    <path d="M334 330H386" stroke="#A9B4C8" stroke-opacity="0.4" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>
