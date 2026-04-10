@@ -10,6 +10,13 @@ export function BaselineControls({ state, send }: Props) {
     <div className="control-section">
       <div className="section-title">Baseline Settings</div>
 
+      <button
+        className={`toggle-btn ${state.baselineVisible ? 'toggle-btn-active' : ''}`}
+        onClick={() => send({ action: 'toggle-baseline' })}
+      >
+        {state.baselineVisible ? 'Disable baseline' : 'Enable baseline'}
+      </button>
+
       <div className="control-row">
         <label>Size (px)</label>
         <input

@@ -213,6 +213,31 @@
   color: #E8E8EC;
 }
 
+.toggle-btn {
+  width: 100%;
+  padding: 6px 12px;
+  margin-bottom: 8px;
+  background: #1A1A26;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  color: #aaa;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.toggle-btn:hover {
+  background: #252536;
+  color: #E8E8EC;
+}
+
+.toggle-btn-active {
+  color: #FF3E6C;
+  border-color: rgba(255, 62, 108, 0.25);
+  background: rgba(255, 62, 108, 0.08);
+}
+
 /* ── Danger Button ───────────────────────────────────── */
 .danger-btn {
   width: 100%;

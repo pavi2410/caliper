@@ -23,6 +23,34 @@ function getBreakpoint(w: number): string {
 
 const hostname = location.hostname;
 
+const DEFAULT_STATE: CaliperState = {
+  gridVisible: false,
+  baselineVisible: false,
+  guidesActive: false,
+  measureActive: false,
+  rulersVisible: false,
+  gridColumns: DEFAULT_GRID.columns,
+  gridMaxWidth: DEFAULT_GRID.maxWidth,
+  gridGutter: DEFAULT_GRID.gutter,
+  gridMargin: DEFAULT_GRID.margin,
+  gridOpacity: DEFAULT_GRID.opacity,
+  gridColor: DEFAULT_GRID.color,
+  baselineSize: DEFAULT_BASELINE.size,
+  guideColor: DEFAULT_GUIDE_COLOR,
+  guideCount: 0,
+};
+
+function toGridPatch(nextGrid: GridConfig): Pick<CaliperState, 'gridColumns' | 'gridMaxWidth' | 'gridGutter' | 'gridMargin' | 'gridOpacity' | 'gridColor'> {
+  return {
+    gridColumns: nextGrid.columns,
+    gridMaxWidth: nextGrid.maxWidth,
+    gridGutter: nextGrid.gutter,
+    gridMargin: nextGrid.margin,
+    gridOpacity: nextGrid.opacity,
+    gridColor: nextGrid.color,
+  };
+}
+
 export default function App() {
   // ── Feature visibility ─────────────────────────────────
   const [gridVisible, setGridVisible] = useState(false);
@@ -40,6 +68,8 @@ export default function App() {
   // ── Guides ─────────────────────────────────────────────
   const [guides, setGuides] = useState<Guide[]>([]);
   const nextGuideId = useRef(1);
+  const [renamingGuideId, setRenamingGuideId] = useState<number | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
 
   // ── Measure ────────────────────────────────────────────
   const [lockedElement, setLockedElement] = useState<HTMLElement | null>(null);
@@ -79,6 +109,10 @@ export default function App() {
   });
 
   const anyActive = gridVisible || baselineVisible || guidesActive || measureActive || rulersVisible;
+  const mainFeatureActive = gridVisible || guidesActive || measureActive;
+
+  const stateRef = useRef<CaliperState>(DEFAULT_STATE);
+  const gridRef = useRef<GridConfig>(DEFAULT_GRID);
 
   // ── Toast helper ───────────────────────────────────────
   const toast = useCallback((msg: string) => {
@@ -88,59 +122,62 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToastVisible(false), 2000);
   }, []);
 
-  // ── State getter ───────────────────────────────────────
-  const getState = useCallback((): CaliperState => ({
-    gridVisible,
-    baselineVisible,
-    guidesActive,
-    measureActive,
-    rulersVisible,
-    gridColumns: grid.columns,
-    gridMaxWidth: grid.maxWidth,
-    gridGutter: grid.gutter,
-    gridMargin: grid.margin,
-    gridOpacity: grid.opacity,
-    gridColor: grid.color,
-    baselineSize,
-    guideColor,
-    guideCount: guides.length,
-  }), [gridVisible, baselineVisible, guidesActive, measureActive, rulersVisible, grid, baselineSize, guideColor, guides.length]);
+  const updateStateRef = useCallback((patch: Partial<CaliperState>) => {
+    stateRef.current = { ...stateRef.current, ...patch };
+    return stateRef.current;
+  }, []);
 
-  // We use a ref so the message listener always has current state
-  const stateRef = useRef(getState());
-  useEffect(() => { stateRef.current = getState(); }, [getState]);
+  useEffect(() => {
+    gridRef.current = grid;
+    stateRef.current = {
+      gridVisible,
+      baselineVisible,
+      guidesActive,
+      measureActive,
+      rulersVisible,
+      ...toGridPatch(grid),
+      baselineSize,
+      guideColor,
+      guideCount: guides.length,
+    };
+  }, [gridVisible, baselineVisible, guidesActive, measureActive, rulersVisible, grid, baselineSize, guideColor, guides.length]);
 
   // ── Toggle helpers with toast ──────────────────────────
   const toggleGrid = useCallback((v?: boolean) => {
-    setGridVisible(prev => { const next = v ?? !prev; return next; });
-  }, []);
+    const next = v ?? !stateRef.current.gridVisible;
+    updateStateRef({ gridVisible: next });
+    setGridVisible(next);
+    toast(next ? 'Column grid ON' : 'Column grid OFF');
+  }, [toast, updateStateRef]);
   const toggleBaseline = useCallback((v?: boolean) => {
-    setBaselineVisible(prev => v ?? !prev);
-  }, []);
+    const next = v ?? !stateRef.current.baselineVisible;
+    updateStateRef({ baselineVisible: next });
+    setBaselineVisible(next);
+    toast(next ? 'Baseline grid ON' : 'Baseline grid OFF');
+  }, [toast, updateStateRef]);
   const toggleGuides = useCallback((v?: boolean) => {
-    setGuidesActive(prev => v ?? !prev);
-  }, []);
+    const next = v ?? !stateRef.current.guidesActive;
+    updateStateRef({ guidesActive: next });
+    setGuidesActive(next);
+    toast(next ? 'Guide mode ON' : 'Guide mode OFF');
+  }, [toast, updateStateRef]);
   const toggleMeasure = useCallback((v?: boolean) => {
-    setMeasureActive(prev => {
-      const next = v ?? !prev;
-      if (!next) {
-        setLockedElement(null);
-        setMeasureInfo(null);
-        setDistanceInfo(null);
-      }
-      return next;
-    });
-  }, []);
+    const next = v ?? !stateRef.current.measureActive;
+    updateStateRef({ measureActive: next });
+    setMeasureActive(next);
+    if (!next) {
+      setLockedElement(null);
+      setMeasureInfo(null);
+      setDistanceInfo(null);
+    }
+    toast(next ? 'Measure mode ON' : 'Measure mode OFF');
+  }, [toast, updateStateRef]);
   const toggleRulers = useCallback((v?: boolean) => {
-    setRulersVisible(prev => v ?? !prev);
-  }, []);
-
-  // Toast on toggle changes
-  useEffect(() => { toast(gridVisible ? 'Column grid ON' : 'Column grid OFF'); }, [gridVisible]);
-  useEffect(() => { toast(baselineVisible ? 'Baseline grid ON' : 'Baseline grid OFF'); }, [baselineVisible]);
-  useEffect(() => { toast(guidesActive ? 'Guide mode ON' : 'Guide mode OFF'); }, [guidesActive]);
-  useEffect(() => { toast(measureActive ? 'Measure mode ON' : 'Measure mode OFF'); }, [measureActive]);
-  useEffect(() => { toast(rulersVisible ? 'Rulers ON' : 'Rulers OFF'); }, [rulersVisible]);
+    const next = v ?? !stateRef.current.rulersVisible;
+    updateStateRef({ rulersVisible: next });
+    setRulersVisible(next);
+    toast(next ? 'Rulers ON' : 'Rulers OFF');
+  }, [toast, updateStateRef]);
 
   // ── Message listener ───────────────────────────────────
   useEffect(() => {
@@ -152,23 +189,35 @@ export default function App() {
         case 'toggle-measure': toggleMeasure(msg.value); break;
         case 'toggle-rulers': toggleRulers(msg.value); break;
         case 'update-grid':
-          setGrid(prev => ({
-            ...prev,
+          {
+            const nextGrid = {
+              ...gridRef.current,
             ...(msg.columns !== undefined && { columns: msg.columns }),
             ...(msg.maxWidth !== undefined && { maxWidth: msg.maxWidth }),
             ...(msg.gutter !== undefined && { gutter: msg.gutter }),
             ...(msg.margin !== undefined && { margin: msg.margin }),
             ...(msg.opacity !== undefined && { opacity: msg.opacity }),
             ...(msg.color !== undefined && { color: msg.color }),
-          }));
+            };
+            gridRef.current = nextGrid;
+            updateStateRef(toGridPatch(nextGrid));
+            setGrid(nextGrid);
+          }
           break;
         case 'update-baseline':
-          if (msg.size !== undefined) setBaselineSize(msg.size);
+          if (msg.size !== undefined) {
+            updateStateRef({ baselineSize: msg.size });
+            setBaselineSize(msg.size);
+          }
           break;
         case 'update-guide-color':
-          if (msg.color !== undefined) setGuideColor(msg.color);
+          if (msg.color !== undefined) {
+            updateStateRef({ guideColor: msg.color });
+            setGuideColor(msg.color);
+          }
           break;
         case 'clear-guides':
+          updateStateRef({ guideCount: 0 });
           setGuides([]);
           saveGuides(hostname, []);
           toast('All guides cleared');
@@ -176,10 +225,14 @@ export default function App() {
         case 'apply-preset': {
           const p = msg.preset;
           if (p in GRID_PRESETS) {
-            setGrid(prev => ({ ...prev, ...GRID_PRESETS[p] }));
+            const nextGrid = { ...gridRef.current, ...GRID_PRESETS[p] };
+            gridRef.current = nextGrid;
+            updateStateRef({ ...toGridPatch(nextGrid), gridVisible: true });
+            setGrid(nextGrid);
             setGridVisible(true);
             toast(`Preset: ${p}`);
           } else if (p in BASELINE_PRESETS) {
+            updateStateRef({ baselineSize: BASELINE_PRESETS[p], baselineVisible: true });
             setBaselineSize(BASELINE_PRESETS[p]);
             setBaselineVisible(true);
             toast(`Baseline: ${p}`);
@@ -187,22 +240,15 @@ export default function App() {
           break;
         }
         case 'get-state':
-          // Use a microtask to ensure latest state
           break;
       }
-      // Always respond with current state (will be slightly stale for get-state, but acceptable)
-      // We use setTimeout(0) to let React state settle for get-state
-      if (msg.action === 'get-state') {
-        setTimeout(() => sendResponse(stateRef.current), 0);
-        return true; // async response
-      }
-      setTimeout(() => sendResponse(stateRef.current), 0);
-      return true;
+      sendResponse(stateRef.current);
+      return false;
     };
 
     browser.runtime.onMessage.addListener(handler);
     return () => browser.runtime.onMessage.removeListener(handler);
-  }, [toggleGrid, toggleBaseline, toggleGuides, toggleMeasure, toggleRulers, toast]);
+  }, [toggleGrid, toggleBaseline, toggleGuides, toggleMeasure, toggleRulers, toast, updateStateRef]);
 
   // ── Load saved guides ──────────────────────────────────
   useEffect(() => {
@@ -210,16 +256,18 @@ export default function App() {
       if (saved.length > 0) {
         setGuides(saved);
         nextGuideId.current = Math.max(...saved.map(g => g.id)) + 1;
+        updateStateRef({ guideCount: saved.length });
       }
     });
-  }, []);
+  }, [updateStateRef]);
 
   // ── Persist guides on change ───────────────────────────
   const guidesRef = useRef(guides);
   useEffect(() => {
     guidesRef.current = guides;
+    updateStateRef({ guideCount: guides.length });
     saveGuides(hostname, guides);
-  }, [guides]);
+  }, [guides, updateStateRef]);
 
   // ── Keyboard listener ──────────────────────────────────
   useEffect(() => {
@@ -227,7 +275,7 @@ export default function App() {
       if ((e.target as HTMLElement).matches('input, textarea, select, [contenteditable]')) return;
 
       if (e.key === 'c' || e.key === 'C') {
-        if (!anyActive) return;
+        if (!mainFeatureActive) return;
         setCursorCoordsVisible(prev => !prev);
       }
       if (e.key === 'Escape') {
@@ -240,7 +288,7 @@ export default function App() {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [anyActive, measureActive, guidesActive, gridVisible, baselineVisible, rulersVisible]);
+  }, [mainFeatureActive, measureActive, guidesActive, gridVisible, baselineVisible, rulersVisible, toggleMeasure, toggleGuides, toggleGrid, toggleBaseline, toggleRulers]);
 
   // ── Mouse move (cursor coords + measure) ───────────────
   useEffect(() => {
@@ -445,8 +493,21 @@ export default function App() {
   const handleGuideContextMenu = useCallback((guideId: number, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const name = prompt('Guide label:') ?? '';
-    setGuides(prev => prev.map(g => g.id === guideId ? { ...g, name } : g));
+    const currentGuide = guidesRef.current.find((guide) => guide.id === guideId);
+    setRenamingGuideId(guideId);
+    setRenameDraft(currentGuide?.name ?? '');
+  }, []);
+
+  const commitGuideRename = useCallback((guideId: number) => {
+    const nextName = renameDraft.trim();
+    setGuides((prev) => prev.map((guide) => guide.id === guideId ? { ...guide, name: nextName } : guide));
+    setRenamingGuideId(null);
+    setRenameDraft('');
+  }, [renameDraft]);
+
+  const cancelGuideRename = useCallback(() => {
+    setRenamingGuideId(null);
+    setRenameDraft('');
   }, []);
 
   // ── Render ─────────────────────────────────────────────
@@ -525,15 +586,32 @@ export default function App() {
             key={g.id}
             className={`caliper-guide caliper-guide-${g.type}`}
             style={g.type === 'h'
-              ? { top: `${g.position}px`, left: 0 }
-              : { left: `${g.position}px`, top: 0 }
+              ? { top: `${g.position}px`, left: 0, background: guideColor }
+              : { left: `${g.position}px`, top: 0, background: guideColor }
             }
             onMouseDown={(e) => handleGuideDrag(g.id, e)}
             onDoubleClick={(e) => handleGuideDoubleClick(g.id, e)}
             onContextMenu={(e) => handleGuideContextMenu(g.id, e)}
           >
             <div className="caliper-guide-label" style={{ color: guideColor }}>
-              {g.name || `${Math.round(g.position)}px`}
+              {renamingGuideId === g.id ? (
+                <input
+                  autoFocus
+                  className="caliper-guide-input"
+                  value={renameDraft}
+                  onBlur={() => commitGuideRename(g.id)}
+                  onChange={(e) => setRenameDraft(e.target.value)}
+                  onClick={(e) => e.stopPropagation()}
+                  onContextMenu={(e) => e.stopPropagation()}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitGuideRename(g.id);
+                    if (e.key === 'Escape') cancelGuideRename();
+                  }}
+                />
+              ) : (
+                g.name || `${Math.round(g.position)}px`
+              )}
             </div>
           </div>
         ))}
@@ -624,7 +702,7 @@ export default function App() {
       </div>
 
       {/* ── Cursor Coordinates ───────────────────────── */}
-      {cursorCoordsVisible && anyActive && (
+      {cursorCoordsVisible && mainFeatureActive && (
         <div
           id="caliper-cursor-coords"
           className="caliper-visible"

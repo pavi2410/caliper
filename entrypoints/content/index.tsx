@@ -15,6 +15,7 @@ export default defineContentScript({
       onMount(container) {
         const wrapper = document.createElement('div');
         wrapper.id = 'caliper-root';
+        wrapper.dataset.caliper = 'true';
         container.append(wrapper);
         const root = ReactDOM.createRoot(wrapper);
         root.render(<App />);
